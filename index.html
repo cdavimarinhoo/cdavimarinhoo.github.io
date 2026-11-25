@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171b45">
+  <title>StudySchool | Cronograma de Estudos</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div id="auth" class="auth-page">
+    <div class="auth-card">
+      <div class="brand-icon">📚</div>
+      <p class="eyebrow">ESPAÇO DO ESTUDANTE</p>
+      <h1>Cronograma de Estudos</h1>
+      <p class="muted">E.E. Amador e Catharina Saporito Augusto</p>
+      <div class="auth-tabs">
+        <button id="loginTab" class="tab active" type="button">Entrar</button>
+        <button id="registerTab" class="tab" type="button">Cadastrar</button>
+      </div>
+      <form id="authForm">
+        <div id="nameField" class="field hidden">
+          <label for="studentName">Nome completo</label>
+          <input id="studentName" type="text" placeholder="Seu nome" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" placeholder="seu@email.com" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="password">Senha</label>
+          <input id="password" type="password" placeholder="Mínimo de 6 caracteres" required minlength="6" autocomplete="current-password">
+        </div>
+        <button class="primary-btn full" id="authSubmit" type="submit">Entrar na plataforma</button>
+        <p id="authMessage" class="message" aria-live="polite"></p>
+      </form>
+      <p class="small-note">Organize seus estudos. Conquiste seus objetivos. ✨</p>
+      <p class="local-note">Seus dados são sincronizados com segurança pela sua conta.</p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon small">📚</div>
+        <div><strong>Study<span>School</span></strong><small>Área do estudante</small></div>
+      </div>
+      <nav>
+        <a href="#inicio" class="nav-link active">⌂ &nbsp; Início</a>
+        <a href="#cronograma" class="nav-link">▦ &nbsp; Cronograma</a>
+        <a href="#calendario" class="nav-link">▣ &nbsp; Calendário</a>
+        <a href="#tarefas" class="nav-link">✓ &nbsp; Minhas tarefas</a>
+        <a href="#metas" class="nav-link">☆ &nbsp; Metas</a>
+        <a href="#cronometro" class="nav-link">◷ &nbsp; Cronômetro</a>
+        <a href="#anotacoes" class="nav-link">✎ &nbsp; Anotações</a>
+        <a href="#progresso" class="nav-link">▥ &nbsp; Meu progresso</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <p>ESTUDAR É CONSTRUIR O FUTURO.</p>
+        <button id="themeBtn" class="theme-btn" type="button">🌙 Modo escuro</button>
+        <button id="logoutBtn" class="logout-btn" type="button">↪ Sair da conta</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PAINEL DO ESTUDANTE</p>
+          <h2>Olá, <span id="welcomeName">estudante</span>! 👋</h2>
+          <p class="muted">Vamos organizar seus estudos?</p>
+        </div>
+        <div class="avatar" id="avatar">E</div>
+      </header>
+
+      <section id="inicio" class="hero">
+        <div>
+          <span class="hero-tag">✦ SEU FUTURO COMEÇA AQUI</span>
+          <h1>Pequenos estudos.<br>Grandes conquistas.</h1>
+          <p>Planeje sua semana, acompanhe suas atividades e evolua todos os dias.</p>
+          <a href="#cronograma" class="hero-btn">Organizar meus estudos →</a>
+        </div>
+        <div class="hero-illustration">🎓</div>
+      </section>
+
+      <section class="stats">
+        <article class="stat-card"><span>📖</span><p>Atividades cadastradas</p><h2 id="totalTasks">0</h2></article>
+        <article class="stat-card"><span>✅</span><p>Atividades concluídas</p><h2 id="completedTasks">0</h2></article>
+        <article class="stat-card"><span>📈</span><p>Meu progresso</p><h2 id="progressNumber">0%</h2></article>
+        <article class="stat-card"><span>🎯</span><p>Metas ativas</p><h2 id="activeGoals">0</h2></article>
+      </section>
+
+      <section id="cronograma" class="panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">PLANEJAMENTO</p><h2>Meu cronograma semanal</h2><p class="muted">Adicione matérias, dias e horários.</p></div>
+        </div>
+        <form id="scheduleForm" class="inline-form">
+          <input id="subject" placeholder="Matéria (ex.: Matemática)" required maxlength="80">
+          <input id="subjectColor" type="color" value="#8061e8" aria-label="Cor da matéria" title="Escolha a cor da matéria">
+          <select id="scheduleDay" required>
+            <option value="">Dia da semana</option>
+            <option>Segunda-feira</option><option>Terça-feira</option><option>Quarta-feira</option>
+            <option>Quinta-feira</option><option>Sexta-feira</option><option>Sábado</option><option>Domingo</option>
+          </select>
+          <input id="scheduleTime" type="time" required>
+          <button class="primary-btn" type="submit">+ Adicionar</button>
+        </form>
+        <div id="scheduleList" class="schedule-list"><p class="empty">Seu cronograma aparecerá aqui.</p></div>
+      </section>
+
+      <section id="calendario" class="panel">
+        <div class="calendar-heading">
+          <div><p class="eyebrow">VISÃO DO MÊS</p><h2>Calendário de estudos</h2><p class="muted">Veja as datas das suas tarefas.</p></div>
+          <div class="calendar-controls"><button id="prevMonth" class="icon-btn" type="button" aria-label="Mês anterior">‹</button><strong id="calendarMonth"></strong><button id="nextMonth" class="icon-btn" type="button" aria-label="Próximo mês">›</button></div>
+        </div>
+        <div class="calendar-grid calendar-weekdays">
+          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+        </div>
+        <div id="calendarDays" class="calendar-grid"></div>
+        <p id="calendarSelected" class="calendar-selected">Selecione um dia para ver as tarefas.</p>
+      </section>
+
+      <section id="tarefas" class="panel">
+        <div class="section-heading"><div><p class="eyebrow">ORGANIZAÇÃO</p><h2>Minhas tarefas</h2><p class="muted">Não deixe nenhum trabalho ou atividade para trás.</p></div></div>
+        <form id="taskForm" class="inline-form">
+          <input id="taskTitle" placeholder="Nome da atividade" required maxlength="120">
+          <input id="taskDate" type="date" required>
+          <button class="primary-btn" type="submit">+ Nova tarefa</button>
+        </form>
+        <div id="taskList" class="task-list"><p class="empty">Você ainda não possui tarefas.</p></div>
+      </section>
+
+      <section id="metas" class="panel">
+        <div class="section-heading"><div><p class="eyebrow">FOCO E CONSTÂNCIA</p><h2>Minhas metas de estudo</h2><p class="muted">Defina objetivos e acompanhe sua evolução.</p></div></div>
+        <form id="goalForm" class="inline-form">
+          <input id="goalTitle" placeholder="Ex.: Estudar matemática 3 vezes" required maxlength="120">
+          <input id="goalTarget" type="number" min="1" max="1000" value="5" required aria-label="Quantidade de etapas">
+          <button class="primary-btn" type="submit">+ Criar meta</button>
+        </form>
+        <div id="goalList" class="goal-list"><p class="empty">Suas metas aparecerão aqui.</p></div>
+      </section>
+
+      <section id="cronometro" class="panel timer-panel">
+        <p class="eyebrow">TÉCNICA POMODORO</p><h2>Tempo de estudo</h2>
+        <p class="muted">Estude com foco e faça pausas quando precisar.</p>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="timer-presets">
+          <button class="preset active" data-minutes="25" type="button">Foco · 25 min</button>
+          <button class="preset" data-minutes="5" type="button">Pausa · 5 min</button>
+          <button class="preset" data-minutes="15" type="button">Pausa longa · 15 min</button>
+        </div>
+        <div class="timer-actions"><button id="timerStart" class="primary-btn" type="button">▶ Iniciar</button><button id="timerReset" class="secondary-btn" type="button">↻ Reiniciar</button></div>
+        <p id="timerMessage" class="muted timer-message">Pronto para começar?</p>
+      </section>
+
+      <section id="anotacoes" class="panel">
+        <div class="section-heading"><div><p class="eyebrow">SEU CADERNO DIGITAL</p><h2>Anotações por matéria</h2><p class="muted">Guarde resumos, fórmulas e lembretes importantes.</p></div></div>
+        <form id="noteForm" class="note-form">
+          <input id="noteSubject" placeholder="Matéria (ex.: História)" required maxlength="80">
+          <textarea id="noteContent" placeholder="Escreva sua anotação..." rows="4" required maxlength="5000"></textarea>
+          <button class="primary-btn" type="submit">+ Salvar anotação</button>
+        </form>
+        <div id="noteList" class="note-list"><p class="empty">Suas anotações aparecerão aqui.</p></div>
+      </section>
+
+      <section id="progresso" class="panel">
+        <p class="eyebrow">SEU DESEMPENHO</p><h2>Meu progresso</h2><p class="muted">Acompanhe suas atividades concluídas.</p>
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div class="progress-label"><strong id="progressText">0% concluído</strong><span id="progressDetail">0 de 0 tarefas</span></div>
+      </section>
+      <footer><p>E.E. Amador e Catharina Saporito Augusto</p><small>StudySchool • Plataforma de organização dos estudos</small></footer>
+    </main>
+  </div>
+</body>
+</html>
