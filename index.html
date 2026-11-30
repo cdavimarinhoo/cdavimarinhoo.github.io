@@ -59,6 +59,7 @@
         <a href="#cronometro" class="nav-link">◷ &nbsp; Cronômetro</a>
         <a href="#anotacoes" class="nav-link">✎ &nbsp; Anotações</a>
         <a href="#progresso" class="nav-link">▥ &nbsp; Meu progresso</a>
+        <a href="#questoes" class="nav-link">🏆 &nbsp; Central de Questões</a>
       </nav>
       <div class="sidebar-bottom">
         <p>ESTUDAR É CONSTRUIR O FUTURO.</p>
@@ -171,6 +172,14 @@
         <p class="eyebrow">SEU DESEMPENHO</p><h2>Meu progresso</h2><p class="muted">Acompanhe suas atividades concluídas.</p>
         <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
         <div class="progress-label"><strong id="progressText">0% concluído</strong><span id="progressDetail">0 de 0 tarefas</span></div>
+      </section>
+
+      <section id="questoes" class="panel quiz-panel">
+        <div class="section-heading"><div><p class="eyebrow">DESAFIOS • ESTILO ENEM</p><h2>🏆 Central de Questões</h2><p class="muted">Pratique por matéria, suba de nível e acumule XP.</p></div></div>
+        <div class="quiz-summary"><div><span>⭐ XP acumulado</span><strong id="quizXP">0</strong></div><div><span>🎖️ Nível</span><strong id="quizLevel">1</strong></div><div><span>✅ Acertos</span><strong id="quizCorrect">0</strong></div></div>
+        <div class="quiz-controls"><label>Matéria<select id="quizSubject"><option value="Matemática">📐 Matemática</option><option value="Português">📖 Português</option><option value="Ciências da Natureza">🧪 Ciências da Natureza</option><option value="História">🏛️ História</option><option value="Geografia">🌎 Geografia</option></select></label><label>Nível<select id="quizDifficulty"><option value="1">Nível 1 • Iniciante</option><option value="2">Nível 2 • Intermediário</option><option value="3">Nível 3 • Avançado</option></select></label><button id="quizStart" class="primary-btn" type="button">Começar desafio</button></div>
+        <div id="quizArea" class="quiz-area"><p class="empty">Escolha a matéria e o nível para começar.</p></div><div id="quizFeedback" class="quiz-feedback" aria-live="polite"></div>
+        <div id="quizStatsBySubject" class="quiz-subject-stats"></div>
       </section>
       <footer><p>E.E. Amador e Catharina Saporito Augusto</p><small>StudySchool • Plataforma de organização dos estudos</small></footer>
     </main>

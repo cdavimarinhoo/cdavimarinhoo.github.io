@@ -6,7 +6,7 @@ const supabaseClient = window.supabase.createClient(
 );
 let currentUser = null;
 let authMode = "login";
-let data = { schedules: [], tasks: [], goals: [], notes: [] };
+let data = { schedules: [], tasks: [], goals: [], notes: [], quiz: { xp: 0, correct: 0, subjectStats: {}, answered: {} } };
 let calendarDate = new Date();
 let selectedCalendarDate = dateKey(new Date());
 let timerSeconds = 25 * 60;
@@ -14,7 +14,6 @@ let timerRemaining = timerSeconds;
 let timerInterval = null;
 let saveTimeout = null;
 let isLoadingCloudData = false;
-const STORAGE_PREFIX = "studyschool_";
 
 function dateKey(date) {
   const y = date.getFullYear();
@@ -101,7 +100,8 @@ async function loadData() {
       schedules: Array.isArray(saved.schedules) ? saved.schedules : [],
       tasks: Array.isArray(saved.tasks) ? saved.tasks : [],
       goals: Array.isArray(saved.goals) ? saved.goals : [],
-      notes: Array.isArray(saved.notes) ? saved.notes : []
+      notes: Array.isArray(saved.notes) ? saved.notes : [],
+      quiz: saved.quiz && typeof saved.quiz === "object" ? saved.quiz : { xp: 0, correct: 0, subjectStats: {}, answered: {} }
     };
     renderAll();
   } catch (error) {
@@ -157,7 +157,7 @@ $("logoutBtn").addEventListener("click", async () => {
 });
 
 function renderAll() {
-  renderSchedules(); renderTasks(); renderGoals(); renderNotes(); renderCalendar(); updateProgress();
+  renderSchedules(); renderTasks(); renderGoals(); renderNotes(); renderCalendar(); updateProgress(); renderQuizStats();
 }
 const days = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"];
 $("scheduleForm").addEventListener("submit", event => {
@@ -318,3 +318,34 @@ document.querySelectorAll(".nav-link").forEach(link => link.addEventListener("cl
   document.querySelectorAll(".nav-link").forEach(item => item.classList.remove("active"));
   link.classList.add("active");
 }));
+
+
+// Central de Questões — questões autorais em formato inspirado no ENEM.
+const quizBank = [
+ {subject:"Matemática",level:1,topic:"Porcentagem",q:"Uma biblioteca tinha 200 livros. Após uma campanha, recebeu 25% a mais. Quantos livros recebeu nessa campanha?",options:["25","40","50","75"],answer:2,explanation:"25% de 200 = 0,25 × 200 = 50 livros."},
+ {subject:"Matemática",level:1,topic:"Proporção",q:"Uma receita para 4 pessoas usa 2 xícaras de arroz. Mantendo a proporção, quantas xícaras serão usadas para 8 pessoas?",options:["2","3","4","6"],answer:2,explanation:"Ao dobrar o número de pessoas, dobramos os ingredientes: 4 xícaras."},
+ {subject:"Matemática",level:2,topic:"Funções",q:"Um serviço cobra R$ 8 de taxa fixa e R$ 3 por unidade utilizada. Qual expressão representa o custo C para x unidades?",options:["C=8x+3","C=3x+8","C=11x","C=x+24"],answer:1,explanation:"A taxa fixa é 8 e a parcela variável é 3x: C=3x+8."},
+ {subject:"Matemática",level:3,topic:"Estatística",q:"Em um conjunto de dados, a média é muito afetada por um valor extremamente distante dos demais. Qual medida tende a ser mais robusta nesse caso?",options:["Moda","Mediana","Amplitude","Soma"],answer:1,explanation:"A mediana depende da posição central e é menos sensível a valores extremos."},
+ {subject:"Português",level:1,topic:"Interpretação",q:"Em uma campanha que diz ‘Use água com consciência: cada gota conta’, predomina qual finalidade?",options:["Narrar uma aventura","Incentivar economia de água","Apresentar uma receita","Descrever uma paisagem"],answer:1,explanation:"O enunciado busca persuadir o público a economizar água."},
+ {subject:"Português",level:2,topic:"Linguagem",q:"Em ‘A cidade acordou apressada’, qual recurso expressivo atribui uma característica humana à cidade?",options:["Metáfora","Personificação","Hipérbole","Antítese"],answer:1,explanation:"Personificação atribui ações ou características humanas a seres não humanos."},
+ {subject:"Português",level:3,topic:"Argumentação",q:"Em um texto argumentativo, dados de uma pesquisa podem ser usados principalmente para:",options:["Substituir a conclusão","Dar suporte verificável a uma tese","Evitar o tema","Criar personagens"],answer:1,explanation:"Dados e evidências ajudam a fundamentar os argumentos apresentados."},
+ {subject:"Ciências da Natureza",level:1,topic:"Ecologia",q:"Qual ação contribui diretamente para reduzir a quantidade de resíduos enviados a aterros?",options:["Misturar recicláveis","Reciclar materiais separados","Queimar lixo doméstico","Descartar óleo no ralo"],answer:1,explanation:"A separação e reciclagem permitem reaproveitar materiais e reduzir resíduos."},
+ {subject:"Ciências da Natureza",level:2,topic:"Energia",q:"Em uma residência, substituir lâmpadas antigas por LED geralmente contribui para:",options:["Aumentar o consumo para mesma iluminação","Reduzir o consumo de energia","Eliminar toda manutenção","Gerar energia no imóvel"],answer:1,explanation:"LEDs são mais eficientes e costumam consumir menos energia para iluminar."},
+ {subject:"Ciências da Natureza",level:3,topic:"Biologia",q:"Em um ecossistema, a diminuição intensa de uma população de predadores pode inicialmente favorecer o aumento de qual grupo?",options:["Suas presas","Produtores somente","Decompositores sempre","Todas as espécies igualmente"],answer:0,explanation:"Com menor pressão de predação, a população de presas pode aumentar, dependendo de outros fatores."},
+ {subject:"História",level:1,topic:"Brasil",q:"A Lei Áurea, assinada em 1888, teve como principal efeito jurídico:",options:["Criar a República","Abolir legalmente a escravidão","Garantir voto universal","Instituir a CLT"],answer:1,explanation:"A Lei Áurea extinguiu legalmente a escravidão no Brasil."},
+ {subject:"História",level:2,topic:"Industrialização",q:"Uma transformação marcante da Revolução Industrial foi:",options:["Expansão da produção mecanizada","Fim imediato das cidades","Desaparecimento do comércio","Retorno geral ao trabalho rural"],answer:0,explanation:"A mecanização e o sistema fabril transformaram a produção e o trabalho."},
+ {subject:"História",level:3,topic:"Cidadania",q:"Movimentos sociais e mobilizações populares em diferentes períodos históricos frequentemente buscaram:",options:["Impedir toda mudança","Ampliação de direitos e participação","Eliminar a vida urbana","Substituir leis por costumes apenas"],answer:1,explanation:"Muitos movimentos reivindicaram direitos, participação política e mudanças sociais."},
+ {subject:"Geografia",level:1,topic:"Cartografia",q:"Em um mapa, a escala serve para indicar:",options:["A relação entre distância no mapa e no terreno","A temperatura do local","A população total","A altitude de todos os pontos"],answer:0,explanation:"A escala expressa a proporção entre representação e distância real."},
+ {subject:"Geografia",level:2,topic:"Urbanização",q:"A expansão urbana sem planejamento pode contribuir para:",options:["Redução automática de desigualdades","Problemas de mobilidade e infraestrutura","Fim da segregação socioespacial","Aumento uniforme de áreas verdes"],answer:1,explanation:"Crescimento sem planejamento pode sobrecarregar transporte, serviços e infraestrutura."},
+ {subject:"Geografia",level:3,topic:"Clima",q:"A substituição de vegetação por superfícies impermeáveis nas cidades tende a favorecer:",options:["Maior infiltração em toda área","Escoamento superficial e risco de alagamentos","Redução da temperatura sempre","Aumento uniforme dos aquíferos"],answer:1,explanation:"Superfícies impermeáveis diminuem infiltração e podem intensificar o escoamento superficial."}
+];
+let quizCurrent = null;
+function renderQuizStats(){
+ const q=data.quiz||(data.quiz={xp:0,correct:0,subjectStats:{},answered:{}});
+ $("quizXP").textContent=q.xp||0; $("quizLevel").textContent=Math.floor((q.xp||0)/100)+1; $("quizCorrect").textContent=q.correct||0;
+ const stats=$("quizStatsBySubject"); if(!stats)return; stats.innerHTML="";
+ Object.entries(q.subjectStats||{}).forEach(([subject,st])=>{const div=document.createElement("div");div.innerHTML=`<strong>${escapeHTML(subject)}</strong><small>${st.correct||0} acertos • ${st.xp||0} XP</small>`;stats.appendChild(div);});
+}
+$("quizStart").addEventListener("click",()=>{if(!requireUser())return; const subject=$("quizSubject").value,level=Number($("quizDifficulty").value);const pool=quizBank.filter(x=>x.subject===subject&&x.level===level);if(!pool.length){$("quizArea").innerHTML='<p class="empty">Ainda não há questões neste nível. Experimente outro nível.</p>';return;}quizCurrent=pool[Math.floor(Math.random()*pool.length)];renderQuizQuestion(quizCurrent);$("quizFeedback").textContent="";});
+function renderQuizQuestion(q){const area=$("quizArea");area.innerHTML=`<article class="quiz-question"><small>${escapeHTML(q.topic)} • Nível ${q.level}</small><h3>${escapeHTML(q.q)}</h3><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" data-choice="${i}" type="button">${String.fromCharCode(65+i)}. ${escapeHTML(o)}</button>`).join("")}</div></article>`;area.querySelectorAll(".quiz-option").forEach(btn=>btn.addEventListener("click",()=>answerQuiz(Number(btn.dataset.choice),q)));}
+function answerQuiz(choice,q){const area=$("quizArea");area.querySelectorAll(".quiz-option").forEach(b=>b.disabled=true);const right=choice===q.answer;const award=right?[10,20,30][q.level-1]:0;data.quiz=data.quiz||{xp:0,correct:0,subjectStats:{},answered:{}};data.quiz.subjectStats=data.quiz.subjectStats||{};const st=data.quiz.subjectStats[q.subject]||(data.quiz.subjectStats[q.subject]={correct:0,xp:0,attempts:0});st.attempts=(st.attempts||0)+1;if(right){data.quiz.xp=(data.quiz.xp||0)+award;data.quiz.correct=(data.quiz.correct||0)+1;st.correct++;st.xp+=award;}const feedback=$("quizFeedback");feedback.innerHTML=`${right?'✅ Correto! +'+award+' XP':'❌ Não foi dessa vez.'} <br><small>${escapeHTML(q.explanation)}</small>`;saveData();renderQuizStats();}
