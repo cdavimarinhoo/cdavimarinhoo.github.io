@@ -14,6 +14,7 @@ let timerRemaining = timerSeconds;
 let timerInterval = null;
 let saveTimeout = null;
 let isLoadingCloudData = false;
+const STORAGE_PREFIX = "studyschool_";
 
 function dateKey(date) {
   const y = date.getFullYear();
