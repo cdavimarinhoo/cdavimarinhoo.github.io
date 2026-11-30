@@ -369,12 +369,26 @@ const shopCatalog = [
  {id:"badge_crown",name:"Emblema Coroa",emoji:"👑",description:"Um item especial de coleção.",cost:250}
 ];
 function shopWallet(){const q=data.quiz||{};return Math.max(0,(q.xp||0)-(q.spentXP||0));}
+function applyShopTheme(){
+ const q=data.quiz||{}; const selected=q.equippedTheme||"default";
+ document.body.classList.remove("shop-theme-ocean","shop-theme-galaxy");
+ if(selected==="theme_ocean") document.body.classList.add("shop-theme-ocean");
+ if(selected==="theme_galaxy") document.body.classList.add("shop-theme-galaxy");
+}
+function equipShopTheme(id){
+ const q=data.quiz||(data.quiz={xp:0,correct:0,subjectStats:{},answered:{},inventory:[],spentXP:0});
+ if(id!=="default" && !q.inventory?.includes(id)){alert("Você precisa resgatar esse tema na loja primeiro.");return;}
+ q.equippedTheme=id; applyShopTheme(); saveData(); renderShop();
+}
 function renderShop(){
  const q=data.quiz||(data.quiz={xp:0,correct:0,subjectStats:{},answered:{},inventory:[],spentXP:0});
  q.inventory=Array.isArray(q.inventory)?q.inventory:[];q.spentXP=q.spentXP||0;
  const balanceEl=$("shopBalance"),itemsEl=$("shopItems"),invEl=$("shopInventory");if(!itemsEl||!invEl)return;
- balanceEl.textContent=shopWallet();itemsEl.innerHTML="";invEl.innerHTML="";
+ applyShopTheme(); balanceEl.textContent=shopWallet();itemsEl.innerHTML="";invEl.innerHTML="";
  shopCatalog.forEach(item=>{const owned=q.inventory.includes(item.id);const affordable=shopWallet()>=item.cost;const card=document.createElement("article");card.className="shop-item";card.innerHTML=`<div class="shop-emoji">${item.emoji}</div><h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description)}</p><small>⭐ ${item.cost} XP</small><button class="primary-btn shop-buy" type="button" ${owned||!affordable?"disabled":""}>${owned?"Já adquirido":affordable?"Resgatar":"XP insuficiente"}</button>`;card.querySelector("button").addEventListener("click",()=>buyShopItem(item.id));itemsEl.appendChild(card);});
- if(!q.inventory.length)invEl.innerHTML='<p class="empty">Sua coleção está vazia. Resgate seu primeiro item!</p>';else q.inventory.forEach(id=>{const item=shopCatalog.find(x=>x.id===id);if(item){const el=document.createElement("div");el.className="inventory-item";el.innerHTML=`<span>${item.emoji}</span><strong>${escapeHTML(item.name)}</strong>`;invEl.appendChild(el);}});
+ const defaultRow=document.createElement("div");defaultRow.className="inventory-item theme-equip-row";defaultRow.innerHTML=`<span>🎨</span><strong>Tema padrão</strong><button class="secondary-btn" type="button">${(q.equippedTheme||"default")==="default"?"Equipado":"Equipar"}</button>`;defaultRow.querySelector("button").addEventListener("click",()=>equipShopTheme("default"));invEl.appendChild(defaultRow);
+ if(!q.inventory.length)invEl.insertAdjacentHTML("beforeend",'<p class="empty">Sua coleção está vazia. Resgate seu primeiro item!</p>');
+ else q.inventory.forEach(id=>{const item=shopCatalog.find(x=>x.id===id);if(item){const el=document.createElement("div");el.className="inventory-item";if(id.startsWith("theme_")){const active=(q.equippedTheme||"default")===id;el.innerHTML=`<span>${item.emoji}</span><strong>${escapeHTML(item.name)}</strong><button class="secondary-btn" type="button">${active?"Equipado":"Equipar"}</button>`;el.querySelector("button").addEventListener("click",()=>equipShopTheme(id));}else el.innerHTML=`<span>${item.emoji}</span><strong>${escapeHTML(item.name)}</strong>`;invEl.appendChild(el);}});
 }
+
 function buyShopItem(id){const item=shopCatalog.find(x=>x.id===id);if(!item)return;const q=data.quiz||(data.quiz={xp:0,correct:0,subjectStats:{},answered:{},inventory:[],spentXP:0});q.inventory=Array.isArray(q.inventory)?q.inventory:[];q.spentXP=q.spentXP||0;if(q.inventory.includes(id)){return;}if(shopWallet()<item.cost){alert("Você ainda não tem XP suficiente para resgatar este item.");return;}q.spentXP+=item.cost;q.inventory.push(id);saveData();renderShop();renderQuizStats();}
