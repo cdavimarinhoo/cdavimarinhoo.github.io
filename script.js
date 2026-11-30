@@ -346,6 +346,13 @@ function renderQuizStats(){
  const stats=$("quizStatsBySubject"); if(!stats)return; stats.innerHTML="";
  Object.entries(q.subjectStats||{}).forEach(([subject,st])=>{const div=document.createElement("div");div.innerHTML=`<strong>${escapeHTML(subject)}</strong><small>${st.correct||0} acertos • ${st.xp||0} XP</small>`;stats.appendChild(div);});
 }
-$("quizStart").addEventListener("click",()=>{if(!requireUser())return; const subject=$("quizSubject").value,level=Number($("quizDifficulty").value);const pool=quizBank.filter(x=>x.subject===subject&&x.level===level);if(!pool.length){$("quizArea").innerHTML='<p class="empty">Ainda não há questões neste nível. Experimente outro nível.</p>';return;}quizCurrent=pool[Math.floor(Math.random()*pool.length)];renderQuizQuestion(quizCurrent);$("quizFeedback").textContent="";});
+$("quizStart").addEventListener("click",()=>{
+ try {
+  const subject=$("quizSubject").value, level=Number($("quizDifficulty").value);
+  const pool=quizBank.filter(x=>x.subject===subject&&x.level===level);
+  if(!pool.length){$("quizArea").innerHTML='<p class="empty">Ainda não há questões neste nível. Experimente outro nível.</p>';return;}
+  quizCurrent=pool[Math.floor(Math.random()*pool.length)]; renderQuizQuestion(quizCurrent); $("quizFeedback").textContent="";
+ } catch(err) { console.error("Erro ao iniciar desafio:",err); $("quizFeedback").textContent="Não foi possível iniciar. Atualize a página e tente novamente."; }
+});
 function renderQuizQuestion(q){const area=$("quizArea");area.innerHTML=`<article class="quiz-question"><small>${escapeHTML(q.topic)} • Nível ${q.level}</small><h3>${escapeHTML(q.q)}</h3><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" data-choice="${i}" type="button">${String.fromCharCode(65+i)}. ${escapeHTML(o)}</button>`).join("")}</div></article>`;area.querySelectorAll(".quiz-option").forEach(btn=>btn.addEventListener("click",()=>answerQuiz(Number(btn.dataset.choice),q)));}
 function answerQuiz(choice,q){const area=$("quizArea");area.querySelectorAll(".quiz-option").forEach(b=>b.disabled=true);const right=choice===q.answer;const award=right?[10,20,30][q.level-1]:0;data.quiz=data.quiz||{xp:0,correct:0,subjectStats:{},answered:{}};data.quiz.subjectStats=data.quiz.subjectStats||{};const st=data.quiz.subjectStats[q.subject]||(data.quiz.subjectStats[q.subject]={correct:0,xp:0,attempts:0});st.attempts=(st.attempts||0)+1;if(right){data.quiz.xp=(data.quiz.xp||0)+award;data.quiz.correct=(data.quiz.correct||0)+1;st.correct++;st.xp+=award;}const feedback=$("quizFeedback");feedback.innerHTML=`${right?'✅ Correto! +'+award+' XP':'❌ Não foi dessa vez.'} <br><small>${escapeHTML(q.explanation)}</small>`;saveData();renderQuizStats();}
