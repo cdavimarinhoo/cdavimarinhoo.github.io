@@ -78,3 +78,5 @@ body.shop-theme-galaxy .sidebar{background:#251044}
 body.dark.shop-theme-ocean{--background:#071c2b;--surface:#0e2a3c;--soft:#15384d;--text:#e5f7ff;--muted:#94bbcd;--border:#28516a}
 body.dark.shop-theme-galaxy{--background:#160d24;--surface:#241536;--soft:#332046;--text:#f5eaff;--muted:#b9a4d0;--border:#51366b}
 .theme-equip-row button,.inventory-item button{margin-left:auto}
+
+.theme-equip-controls{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 22px}.theme-choice{margin:0!important;min-width:170px}.theme-choice:disabled{opacity:.45;cursor:not-allowed}
